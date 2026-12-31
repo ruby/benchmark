@@ -529,13 +529,20 @@ module Benchmark
     #
     def format(format = nil, *args)
       str = (format || FORMAT).dup
-      str.gsub!(/(%[-+.\d]*)n/) { "#{$1}s" % label }
-      str.gsub!(/(%[-+.\d]*)u/) { "#{$1}f" % utime }
-      str.gsub!(/(%[-+.\d]*)y/) { "#{$1}f" % stime }
-      str.gsub!(/(%[-+.\d]*)U/) { "#{$1}f" % cutime }
-      str.gsub!(/(%[-+.\d]*)Y/) { "#{$1}f" % cstime }
-      str.gsub!(/(%[-+.\d]*)t/) { "#{$1}f" % total }
-      str.gsub!(/(%[-+.\d]*)r/) { "(#{$1}f)" % real }
+      # "%%" is skipped so that "%%u" stays a literal "%u". The label is escaped
+      # because the result is passed through Kernel.format again below.
+      str.gsub!(/%%|(%[-+.\d]*)([nuyUYtr])/) do
+        case $2
+        when nil then "%%"
+        when "n" then ("#{$1}s" % label).gsub("%", "%%")
+        when "u" then "#{$1}f" % utime
+        when "y" then "#{$1}f" % stime
+        when "U" then "#{$1}f" % cutime
+        when "Y" then "#{$1}f" % cstime
+        when "t" then "#{$1}f" % total
+        when "r" then "(#{$1}f)" % real
+        end
+      end
       format ? str % args : str
     end
 

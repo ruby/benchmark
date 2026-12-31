@@ -48,6 +48,17 @@ class TestBenchmark < Test::Unit::TestCase
                  Benchmark::Tms.new(100, 150, 0, 0, 200).to_s)
   end
 
+  def test_tms_format_keeps_escaped_percent
+    tms = Benchmark::Tms.new(1,2,3,4,5,'label')
+    assert_equal("%u 1.000000", tms.format('%%u %u'))
+    assert_equal("100% %n label", tms.format('100%% %%n %n'))
+  end
+
+  def test_tms_format_label_with_percent
+    tms = Benchmark::Tms.new(1,2,3,4,5,'100%d done')
+    assert_equal("100%d done: 1.000000", tms.format('%n: %u'))
+  end
+
   def test_tms_wont_modify_the_format_String_given
     format = "format %u"
     Benchmark::Tms.new.format(format)
