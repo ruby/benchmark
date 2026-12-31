@@ -184,7 +184,7 @@ module Benchmark
     }
 
     Array === results and results.grep(Tms).each {|t|
-      print((labels.shift || t.label || "").ljust(label_width), t.format(format))
+      print((labels.shift || t.label || "").ljust(report.width), t.format(format))
     }
     report.list
   ensure
