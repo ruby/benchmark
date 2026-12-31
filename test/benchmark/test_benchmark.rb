@@ -79,6 +79,20 @@ BENCH
         &BENCH_FOR_TIMES_UPTO))
   end
 
+  def test_benchmark_aligns_summary_with_long_report_label
+    label = "sort invitations"
+    output = capture_output do
+      Benchmark.benchmark(Benchmark::CAPTION, 0, Benchmark::FORMAT, ">total:") do |report|
+        [report.report(label) {}]
+      end
+    end.first
+
+    row, summary = output.lines.drop(1)
+    assert_match(/\A#{label}/, row)
+    assert_match(/\A>total:/, summary)
+    assert_equal(row.index(/\d/), summary.index(/\d/))
+  end
+
   def test_bm_returns_an_Array_of_the_times_with_the_labels
     [:bm, :bmbm].each do |meth|
       capture_output do
